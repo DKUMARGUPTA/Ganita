@@ -27,8 +27,10 @@ jobs:
           enablement: true
       - name: Prepare site artifact
         run: |
-          mkdir -p public
-          cp index.html certificate.html verify.html 404.html public/
+          mkdir -p public/icons
+          cp index.html certificate.html verify.html privacy.html 404.html sw.js manifest.json public/
+          cp og.png public/
+          cp icons/icon-192.png icons/icon-512.png public/icons/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
