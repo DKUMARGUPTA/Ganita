@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify · eGanita</title>
+<meta name="description" content="Verify an eGanita Grand Certification ID — the checksum is recomputed from the certificate fields and compared with the printed ID.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1220' stroke='%23f6b40e' stroke-width='2.5'/%3E%3Cpath d='M9 9 L23 23 M23 9 L9 23' stroke='%23149070' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23ff5d8f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0b1220;--ink2:#101b30;--ink3:#16233c;--line:#22345a;
+  --teal:#0e6f5a;--teal2:#149070;--mint:#2fbf8f;--amber:#f6b40e;--amber2:#ffd34d;
+  --pink:#ff5d8f;--orange:#ff8a3d;--red:#e5484d;
+  --tx:#182a20;--chalk:#eaf4ec;--chalk-soft:#9db4a6;
+  --disp:Georgia,"Times New Roman","Noto Serif",serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--chalk);font-family:var(--body);font-size:16px;line-height:1.55;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(1000px 550px at 85% -10%,rgba(20,144,112,.22),transparent 60%),
+  radial-gradient(800px 600px at -10% 40%,rgba(255,93,143,.10),transparent 60%),
+  linear-gradient(180deg,#0b1220,#0d1526 55%,#0b1220)}
+#bg::before{content:"";position:absolute;inset:0;background-image:
+  linear-gradient(rgba(58,167,240,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(58,167,240,.05) 1px,transparent 1px);background-size:44px 44px}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,30px);height:60px;
+  background:rgba(11,18,32,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--disp);font-weight:900;font-size:21px}
+.brand .e{color:var(--amber)}
+nav .links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{padding:7px 11px;border-radius:9px;font-weight:700;font-size:13px;color:var(--chalk-soft)}
+nav .links a:hover{color:var(--chalk);background:var(--ink3)}
+.wrap{max-width:900px;margin:0 auto;padding:0 clamp(14px,3vw,30px)}
+main{padding:clamp(24px,4vh,44px) 0 50px}
+h1{font-family:var(--disp);font-size:clamp(28px,4.6vw,44px);font-weight:900}
+h1 .grad{background:linear-gradient(92deg,var(--amber2),var(--orange) 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--chalk-soft);margin:12px 0 22px;max-width:680px}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;padding:4px 12px;border-radius:99px;border:2px solid #1d3226;margin-right:6px}
+.pill.teal{background:#c9ecdd;color:#0b4a3a}.pill.amber{background:#ffe9ad;color:#6b4a00}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);margin-top:18px}
+#verdict{border-left-width:6px;border-left-style:solid}
+#verdict.ok{border-left-color:var(--mint)}#verdict.bad{border-left-color:var(--red)}
+#verdict.warn{border-left-color:var(--orange)}#verdict.info{border-left-color:var(--amber)}
+#verdict h2{font-family:var(--disp);font-size:clamp(21px,3vw,27px);margin-bottom:8px}
+#verdict p{font-size:14.5px;color:var(--chalk-soft)}
+#vIcon{font-size:34px;margin-right:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{font-family:var(--mono);font-weight:700;font-size:13.5px;background:var(--ink3);border:1px solid var(--line);color:var(--chalk);border-radius:8px;padding:6px 12px}
+.chip b{color:var(--amber2)}
+#chain{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.step .lbl{flex:none;width:120px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--chalk-soft)}
+.step .val{font-family:var(--mono);font-size:13px;font-weight:700;background:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:7px 12px;word-break:break-all}
+.step .val.gold{color:var(--amber2);border-color:#6b4a00;background:#3a2f10}
+.arrow{color:var(--orange);font-size:16px;margin-left:132px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.f label{display:block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--chalk-soft);margin-bottom:5px}
+.f input{width:100%;background:var(--ink3);border:1px solid var(--line);color:var(--chalk);border-radius:9px;padding:10px 12px;font-size:14px;font-weight:700}
+.f input:focus{outline:2px solid var(--teal2);border-color:var(--teal2)}
+.f.wide{grid-column:1/-1}
+button{font-family:var(--body);cursor:pointer;background:var(--teal2);color:#fff;border:2px solid #0a3a2d;border-radius:11px;padding:11px 20px;font-weight:800;font-size:14.5px;box-shadow:4px 4px 0 var(--amber);transition:.15s}
+button:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--amber)}
+button:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--amber)}
+.note{margin-top:16px;font-size:13px;color:var(--chalk-soft);border-top:1px dashed var(--line);padding-top:14px}
+.note b{color:var(--amber2)}
+footer{border-top:1px solid var(--line);padding:26px 0 36px;background:rgba(11,18,32,.6)}
+footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:8px}
+@media (max-width:640px){form{grid-template-columns:1fr}.arrow{margin-left:0}.step .lbl{width:100%}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<nav>
+  <span class="brand">
+    <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f6b40e" stroke-width="2.5"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#149070" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#ff5d8f"/></svg>
+    <span><span class="e">e</span>Ganita</span>
+  </span>
+  <div class="links">
+    <a href="index.html">🎓 Academy</a>
+    <a href="certificate.html">🏅 Certificate Studio</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <h1>Scan. <span class="grad">Verify.</span> Trust the math.</h1>
+    <p class="sub">Har certificate ID apne fields — naam, score, date, integrity — se checksum-bound hai. Yeh page wahi checksum recompute karta hai aur printed ID se milata hai.</p>
+    <div>
+      <span class="pill teal">FNV-1a chain</span>
+      <span class="pill amber">tamper-evident</span>
+      <span class="pill teal">₹0 · no login</span>
+    </div>
+
+    <div id="verdict" class="card"><div id="vIcon">🔎</div><h2 id="vTitle">Checking…</h2><p id="vText"></p>
+      <div class="chips" id="vChips"></div>
+    </div>
+
+    <div id="chain" class="card">
+      <div class="step"><span class="lbl">Payload</span><span class="val" id="cPayload">—</span></div>
+      <div class="arrow">↓ FNV-1a (payload + fixed salt)</div>
+      <div class="step"><span class="lbl">Hash h₁</span><span class="val" id="cH1">—</span></div>
+      <div class="arrow">↓ FNV-1a (h₁ + salt)</div>
+      <div class="step"><span class="lbl">Hash h₂</span><span class="val" id="cH2">—</span></div>
+      <div class="arrow">↓ assemble · compare with printed ID</div>
+      <div class="step"><span class="lbl">Computed ID</span><span class="val gold" id="cId">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-family:var(--disp);font-size:20px;margin-bottom:4px">🧪 Manual verification</h2>
+      <p style="font-size:13.5px;color:var(--chalk-soft);margin-bottom:12px">QR damaged ya printed copy? Fields type karke wahi checksum yahin se verify karo.</p>
+      <form id="form" autocomplete="off">
+        <div class="f wide"><label for="fName">Recipient name</label><input id="fName" maxlength="60" placeholder="Aarav Sharma"></div>
+        <div class="f"><label for="fScore">Score % (75–100)</label><input id="fScore" inputmode="numeric" placeholder="92"></div>
+        <div class="f"><label for="fInt">Integrity % (50–100)</label><input id="fInt" inputmode="numeric" placeholder="100"></div>
+        <div class="f"><label for="fDate">Issue date</label><input id="fDate" type="date"></div>
+        <div class="f"><label for="fId">Certificate ID</label><input id="fId" maxlength="20" placeholder="EGA-XXXXXX-XXXX" style="text-transform:uppercase"></div>
+        <div class="f wide" style="margin-top:4px"><button type="submit">Verify these fields</button></div>
+      </form>
+    </div>
+
+    <p class="note"><b>Honest production note:</b> yeh checksum tamper-<i>evidence</i> hai, cryptographic signature nahi — FNV-1a fast checksum hai aur salt public hai. Forgery-proof issuance ke liye server-side signed ledger chahiye (schema ready: <span class="chip" style="font-size:11px">supabase/schema.sql</span>). Jab tak woh live nahi, QR scan → recompute → compare flow real hai aur kisi bhi edited field ko pakad leta hai.</p>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span style="font-family:var(--disp);font-weight:900;font-size:18px"><span style="color:var(--amber)">e</span>Ganita<span style="color:var(--amber)">.</span></span>
+  <p class="fine">© 2026 eGanita Academy · earned, never bought · works offline · zero external requests</p>
+</div></footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SALT="eganita::ledger::v2::sutra";
+function fnv(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return("00000000"+h.toString(16)).slice(-8);}
+function chainOf(payload){const h1=fnv(payload+"::"+SALT),h2=fnv(h1+SALT);return{h1,h2,id:("EGA-"+h1.slice(0,6)+"-"+h2.slice(0,4)).toUpperCase()};}
+const ID_RE=/^EGA-[0-9A-F]{6}-[0-9A-F]{4}$/;
+
+function setVerdict(kind,title,text,icon){
+  $("verdict").className="card "+kind;$("vIcon").textContent=icon;
+  $("vTitle").textContent=title;$("vText").textContent=text;}
+function setChain(payload,c){
+  $("cPayload").textContent=payload;$("cH1").textContent=c.h1;$("cH2").textContent=c.h2;$("cId").textContent=c.id;}
+function showFields(name,score,date,integrity){
+  $("vChips").innerHTML=[["NAME",name],["SCORE",score+"%"],["INTEGRITY",integrity+"%"],["DATE",date]]
+    .map(ch=>'<span class="chip">'+ch[0]+' <b>'+String(ch[1]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</b></span>").join("");}
+function verdict(payload,id){
+  if(id==="EGA-PREVIEW-0000"){
+    setChain(payload,chainOf(payload));
+    setVerdict("warn","🎁 SAMPLE preview certificate","Yeh preview ID hai — earned certificate nahi. Grand Exam pass karne par real checksum ID milti hai. Preview mode me fields kisi exam result se bound nahi hoti.","⚠");
+    return;}
+  if(!ID_RE.test(id)){
+    $("cId").textContent="—";
+    setVerdict("bad","✗ Invalid ID format","Expected EGA-XXXXXX-XXXX (hex). Yeh eGanita ID nahi hai — dhyan se dekho, sirf official certificates par QR hota hai.","✗");
+    return;}
+  const parts=payload.split("|"),integrity=parts.pop()||"",date=parts.pop()||"",score=parts.pop()||"",name=parts.join("|");
+  const fieldsOk=name.trim().length>0&&/^\d{1,3}$/.test(score)&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^\d{1,3}$/.test(integrity);
+  const c=chainOf(payload);setChain(payload,c);
+  if(!fieldsOk){
+    setVerdict("bad","✗ Payload unreadable","URL ka payload fields me split nahi ho paya (name|score|date|integrity). QR damaged ya modified lagta hai.","✗");
+    return;}
+  showFields(name,score,date,integrity);
+  if(c.id===id){
+    if(+score<75||+integrity<50){
+      setVerdict("warn","⚠ Checksum matches — but fields violate issuance rules","Yeh ID in fields se ban hai, magar eGanita rule kehta hai: Grand Exam ≥75% score aur ≥50% integrity ke bina certificate issue nahi hota. Aisi ID kabhi legitimately issue nahi hui — forged payload ho sakta hai.","⚠");
+    }else{
+      setVerdict("ok","✅ VALID — checksum intact","Fields se recomputed checksum printed ID se exactly match karta hai. Naam, score, date ya integrity me se kuch bhi chheda hota to ID badal jaati. Ledger integration ke baad yeh result server-signed hoga.","✔");
+    }
+  }else{
+    setVerdict("bad","✗ TAMPERED — ID doesn't match these fields","In fields se jo ID banti hai woh printed ID se alag hai. Matlab: score/date/naam me se kisi ko badla gaya hai, ya ID galat copy hui hai. Aisa certificate valid nahi hai.","✗");
+  }
+}
+/* from QR / link */
+const q=new URLSearchParams(location.search);
+if(q.get("p")!==null&&q.get("id")!==null){
+  verdict(q.get("p"),(q.get("id")||"").trim().toUpperCase());
+}else{
+  setVerdict("info","No certificate data in URL","QR scan karo (certificate ke bottom-left corner), ya neeche manual form se fields bhar ke verify karo.","🔎");
+}
+/* manual form */
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("fName").value.trim()||"Your Name";
+  const score=($("fScore").value.trim()||"92").replace(/\D/g,"")||"92";
+  const integrity=($("fInt").value.trim()||"100").replace(/\D/g,"")||"100";
+  const date=$("fDate").value||new Date().toISOString().slice(0,10);
+  const id=($("fId").value.trim()||"").toUpperCase();
+  const payload=name+"|"+score+"|"+date+"|"+integrity;
+  history.replaceState(null,"",location.pathname+"?p="+encodeURIComponent(payload)+"&id="+encodeURIComponent(id||"EGA-PREVIEW-0000"));
+  verdict(payload,id);
+});
+</script>
+</body>
+</html>

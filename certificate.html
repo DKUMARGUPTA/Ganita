@@ -249,7 +249,7 @@ footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:12px}
         <div class="ctl"><label>Name size <output id="cSizeOut">88px</output></label><input type="range" id="cSize" min="60" max="100" value="88"></div>
         <div class="tgl-row"><span>Graph-paper grid</span><span class="tgl"><input type="checkbox" id="tGrid" checked><i></i></span></div>
         <div class="tgl-row"><span>Guilloché engine-turn</span><span class="tgl"><input type="checkbox" id="tGuill" checked><i></i></span></div>
-        <div class="tgl-row"><span>Verification matrix</span><span class="tgl"><input type="checkbox" id="tMatrix" checked><i></i></span></div>
+        <div class="tgl-row"><span>Scannable QR code</span><span class="tgl"><input type="checkbox" id="tMatrix" checked><i></i></span></div>
         <div class="tgl-row"><span>Bilingual (हिन्दी line)</span><span class="tgl"><input type="checkbox" id="tBi"><i></i></span></div>
         <div class="tgl-row"><span>SAMPLE watermark</span><span class="tgl"><input type="checkbox" id="tWm"><i></i></span></div>
         <div class="rail-btns">
@@ -268,7 +268,7 @@ footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:12px}
         </div>
         <div id="certBar">
           <span id="idChip">ID: —</span>
-          <span class="chip">Verify at eganita.com/verify</span>
+          <a class="chip" href="verify.html" style="color:var(--mint)">📷 Scan QR → verify.html</a>
           <span class="chip hot">₹0 · no payment · no subscription</span>
         </div>
         <p class="spec-note"><b>Issuance rule:</b> yeh format specimen hai. Real certificate sirf tab issue hota hai jab learner saare 16 lessons prove kare, chaaron level exams pass kare, aur Grand Exam ≥75% + integrity ≥50 ke saath clear kare. SAMPLE watermark toggle learner-preview mode dikhata hai — us mode me ID <span class="mono">EGA-PREVIEW-0000</span> hoti hai aur certificate valid nahi hota.</p>
@@ -299,7 +299,7 @@ footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:12px}
     <p class="lead rv">Certificate ID naam, score, date aur integrity se cryptographically bandhi hai — kisi bhi field ko chhedo, ID badal jaati hai. Yeh chain abhi live recompute ho rahi hai:</p>
     <div id="chainBox" class="rv">
       <div class="chain-step"><span class="lbl">Payload</span><span class="val" id="chainPayload">—</span></div>
-      <div class="chain-arrow">↓ FNV-1a (payload + secret salt)</div>
+      <div class="chain-arrow">↓ FNV-1a (payload + fixed salt)</div>
       <div class="chain-step"><span class="lbl">Hash h₁</span><span class="val" id="chainH1">—</span></div>
       <div class="chain-arrow">↓ FNV-1a (h₁ + salt)</div>
       <div class="chain-step"><span class="lbl">Hash h₂</span><span class="val" id="chainH2">—</span></div>
@@ -317,7 +317,7 @@ footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:12px}
     <div class="issue3">
       <div class="issue rv" style="--ic:var(--teal2)"><div class="ic">🎓</div><h4>Earned</h4><p>16 lessons proven · 4 level exams · Grand Exam ≥75% with integrity ≥50. No bypass — gates code me enforce hote hain.</p></div>
       <div class="issue rv" style="--ic:var(--amber)"><div class="ic">🎁</div><h4>Free forever</h4><p>₹0 — no payment, no subscription, no hidden tier. Certificate ka value effort se aata hai, price se nahi.</p></div>
-      <div class="issue rv" style="--ic:var(--pink)"><div class="ic">🔎</div><h4>Verifiable</h4><p>ID ka checksum issuing device ke signed ledger se recompute hota hai. Chhedi gayi ID turant TAMPERED dikhati hai.</p></div>
+      <div class="issue rv" style="--ic:var(--pink)"><div class="ic">🔎</div><h4>Verifiable</h4><p>QR se khula verify.html wahi checksum recompute karta hai — koi field chhedi to TAMPERED. Server-signed ledger (schema.sql) agla step hai.</p></div>
     </div>
   </div>
 </section>
@@ -385,6 +385,121 @@ function chain(s){const payload=s.name+"|"+s.score+"|"+s.date+"|"+s.integrity;
   const h1=fnv(payload+"::"+SALT),h2=fnv(h1+SALT);
   return{payload,h1,h2,id:("EGA-"+h1.slice(0,6)+"-"+h2.slice(0,4)).toUpperCase()};}
 function currentId(){return state.wm?"EGA-PREVIEW-0000":chain(state).id;}
+const VERIFY_URL="https://dkumargupta.github.io/Ganita/verify.html";
+
+/* ---------- QR encoder — ISO/IEC 18004, byte mode, versions 1-10, EC M→L, 8-mask penalty ---------- */
+const QR=(()=>{ 
+  const EXP=new Uint8Array(512),LOG=new Uint8Array(256);let x=1;
+  for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d;}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  function rsDivisor(deg){const r=new Array(deg).fill(0);r[deg-1]=1;let root=1;
+    for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){r[j]=mul(r[j],root);if(j+1<deg)r[j]^=r[j+1];}root=mul(root,2);}
+    return r;}
+  function rsRem(data,div){const r=new Array(div.length).fill(0);
+    for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f));}
+    return r;}
+  const EC={M:[[10,[16]],[16,[28]],[26,[44]],[18,[32,32]],[24,[43,43]],[16,[27,27,27,27]],[18,[31,31,31,31]],[22,[38,38,39,39]],[22,[36,36,36,37,37]],[26,[43,43,43,43,44]]],
+            L:[[7,[19]],[10,[34]],[15,[55]],[20,[80]],[26,[108]],[18,[68,68]],[20,[78,78]],[24,[97,97]],[30,[116,116]],[18,[68,68,69,69]]]},
+    CAP={M:[16,28,44,64,86,108,124,154,182,216],L:[19,34,55,80,108,136,156,194,232,274]},
+    ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  function pick(text){const len=new TextEncoder().encode(text).length;
+    /* capacity must cover mode(4)+count(8|16)+data+terminator(4) bits, not just the bytes */
+    for(const lv of["M","L"])for(let v=1;v<=10;v++){
+      const need=Math.ceil((4+(v<10?8:16)+len*8+4)/8);
+      if(need<=CAP[lv][v-1])return{ver:v,level:lv};}
+    return null;}
+  function dataCodewords(bytes,ver,level){
+    const cap=CAP[level][ver-1],bits=[];
+    const push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1);};
+    push(4,4);push(bytes.length,ver<10?8:16);
+    for(const b of bytes)push(b,8);
+    for(let i=0;i<4&&bits.length<cap*8;i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    const pads=[0xEC,0x11];let pi=0;
+    while(bits.length<cap*8)push(pads[pi++%2],8);
+    const cw=[];for(let i=0;i<cap;i++){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i*8+j];cw.push(b);}
+    const[ecLen,blocks]=EC[level][ver-1];
+    const dbs=[],ecs=[];let off=0;
+    for(const bl of blocks){const blk=cw.slice(off,off+bl);off+=bl;dbs.push(blk);ecs.push(rsRem(blk,rsDivisor(ecLen)));}
+    const out=[],maxDat=Math.max(...blocks);
+    for(let i=0;i<maxDat;i++)for(const b of dbs)if(i<b.length)out.push(b[i]);
+    for(let i=0;i<ecLen;i++)for(const e of ecs)out.push(e[i]);
+    return out;}
+  function base(ver){const size=ver*4+17,M=Array.from({length:size},()=>new Array(size).fill(false)),
+    F=Array.from({length:size},()=>new Array(size).fill(false)),set=(y,x,v)=>{M[y][x]=v;F[y][x]=true;};
+    const finder=(cy,cx)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dy),Math.abs(dx)),y=cy+dy,x=cx+dx;
+      if(y>=0&&y<size&&x>=0&&x<size)set(y,x,d!==2&&d!==4);}};
+    finder(3,3);finder(3,size-4);finder(size-4,3);
+    for(let i=8;i<size-8;i++){if(!F[6][i])set(6,i,i%2===0);if(!F[i][6])set(i,6,i%2===0);}
+    for(const cy of ALIGN[ver-1])for(const cx of ALIGN[ver-1]){
+      if((cy===6&&cx===6)||(cy===6&&cx===size-7)||(cy===size-7&&cx===6))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(cy+dy,cx+dx,Math.max(Math.abs(dy),Math.abs(dx))!==1);}
+    if(ver>=7){let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);const vb=(ver<<12)|rem;
+      for(let i=0;i<18;i++){const a=size-11+i%3,b=Math.floor(i/3);set(a,b,(vb>>>i)&1);set(b,a,(vb>>>i)&1);}}
+    /* reserve the 31 format-info cells so data placement skips them (values drawn by formatDraw) */
+    const rf=(y,x)=>{F[y][x]=true;};
+    for(let i=0;i<=5;i++)rf(i,8);
+    rf(7,8);rf(8,8);rf(8,7);
+    for(let i=9;i<15;i++)rf(8,14-i);
+    for(let i=0;i<8;i++)rf(8,size-1-i);
+    for(let i=8;i<15;i++)rf(size-15+i,8);
+    rf(size-8,8);
+    return{size,M,F,set};}
+  const MASKS=[(y,x)=>(y+x)%2===0,(y,x)=>y%2===0,(y,x)=>x%3===0,(y,x)=>(y+x)%3===0,
+    (y,x)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,(y,x)=>((y*x)%2)+((y*x)%3)===0,
+    (y,x)=>(((y*x)%2)+((y*x)%3))%2===0,(y,x)=>(((y+x)%2)+((y*x)%3))%2===0];
+  function place(bs,cw,mask){const{size,M,F}=bs,N=M.map(r=>r.slice());
+    let bi=0;const total=cw.length*8;
+    for(let right=size-1;right>=1;right-=2){
+      if(right===6)right=5;
+      for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+        if(!F[y][x]&&bi<total){let b=(cw[bi>>>3]>>>(7-(bi&7)))&1;bi++;
+          if(MASKS[mask](y,x))b^=1;N[y][x]=b===1;}}}
+    return N;}
+  function penalty(N,size){let p=0;
+    const runs=line=>{let c=line[0],n=1,s=0;for(let i=1;i<line.length;i++){if(line[i]===c)n++;else{if(n>=5)s+=3+n-5;c=line[i];n=1;}}if(n>=5)s+=3+n-5;return s;};
+    for(let y=0;y<size;y++)p+=runs(N[y]);
+    for(let x=0;x<size;x++){const col=[];for(let y=0;y<size;y++)col.push(N[y][x]);p+=runs(col);}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)
+      if(N[y][x]===N[y][x+1]&&N[y][x]===N[y+1][x]&&N[y][x]===N[y+1][x+1])p+=3;
+    const pat=[1,0,1,1,1,0,1],win=i=>i.map(v=>v?1:0).join("");
+    for(let y=0;y<size;y++)for(let x=0;x<=size-11;x++){
+      const s=N[y].slice(x,x+11).map(v=>v?1:0).join("");
+      if(s===win(pat)+"0000"||s==="0000"+win(pat))p+=40;}
+    for(let x=0;x<size;x++)for(let y=0;y<=size-11;y++){
+      let s="";for(let k=0;k<11;k++)s+=N[y+k][x]?1:0;
+      if(s===win(pat)+"0000"||s==="0000"+win(pat))p+=40;}
+    let dark=0;for(const row of N)for(const v of row)if(v)dark++;
+    p+=Math.floor(Math.abs(dark*100/(size*size)-50)/5)*10;
+    return p;}
+  function formatBits(ecBit3,mask){const d=(ecBit3<<3)|mask;let rem=d;
+    for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+    return((d<<10)|rem)^0x5412;}
+  function formatDraw(M2,size,fb){
+    /* Nayuki setFunctionModule(x,y) → here set(y,x); format strips: col-8 arm + row-8 arm */
+    const put=(y,x,v)=>{M2[y][x]=v===1;};
+    for(let i=0;i<=5;i++)put(i,8,(fb>>>i)&1);
+    put(7,8,(fb>>>6)&1);put(8,8,(fb>>>7)&1);put(8,7,(fb>>>8)&1);
+    for(let i=9;i<15;i++)put(8,14-i,(fb>>>i)&1);
+    for(let i=0;i<8;i++)put(8,size-1-i,(fb>>>i)&1);
+    for(let i=8;i<15;i++)put(size-15+i,8,(fb>>>i)&1);
+    put(size-8,8,1);}
+  function encode(text){
+    const sel=pick(text);if(!sel)return null;
+    const{ver,level}=sel,bytes=new TextEncoder().encode(text);
+    const cw=dataCodewords(bytes,ver,level),bs=base(ver),{size}=bs;
+    const ecB=level==="M"?0:1;let best=null,bestP=Infinity,bestMask=0;
+    for(let m=0;m<8;m++){
+      const N=place(bs,cw,m),fb=formatBits(ecB,m);
+      const M2=N.map(r=>r.slice());
+      formatDraw(M2,size,fb);
+      const p=penalty(M2,size);
+      if(p<bestP){bestP=p;best=M2;bestMask=m;}}
+    return{size,get:(y,x)=>best[y][x],matrix:best,mask:bestMask,ver,level,cw,F:bs.F};}
+  return{encode,rsRem,rsDivisor,dataCodewords,formatBits,base,place,penalty,pick};
+})();
 
 /* ---------- certificate renderer ---------- */
 function drawCert(){
@@ -457,22 +572,25 @@ function drawCert(){
   ctx.font="800 17px "+sans;ctx.fillText(state.wm?"FREE":"VERIFIED",sx,sy+30);ctx.fillText("eGANITA",sx,sy+52);
   const id=currentId();
   if(state.matrix){
-    const seed=fnv(id+SALT);let bits="";for(let i=0;i<8;i++)bits+=parseInt(fnv(seed+i),16).toString(2).padStart(32,"0");
-    const N=21,cell=9,mx=120,my=830;
-    ctx.fillStyle=T.chip;ctx.fillRect(mx-12,my-12,N*cell+24,N*cell+24);
-    ctx.strokeStyle=T.line;ctx.lineWidth=2.5;ctx.strokeRect(mx-12,my-12,N*cell+24,N*cell+24);
-    const finder=(fx,fy)=>{ctx.fillStyle=T.primary;ctx.fillRect(mx+fx*cell,my+fy*cell,7*cell,7*cell);
-      ctx.fillStyle=T.chip;ctx.fillRect(mx+(fx+1)*cell,my+(fy+1)*cell,5*cell,5*cell);
-      ctx.fillStyle=T.primary;ctx.fillRect(mx+(fx+2)*cell,my+(fy+2)*cell,3*cell,3*cell);};
-    ctx.fillStyle=T.ink;
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const inF=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);
-      if(!inF&&bits[(y*N+x)%bits.length]==="1")ctx.fillRect(mx+x*cell,my+y*cell,cell-1,cell-1);}
-    finder(0,0);finder(N-7,0);finder(0,N-7);
+    const payload=state.name+"|"+state.score+"|"+state.date+"|"+state.integrity;
+    const qr=QR.encode(VERIFY_URL+"?p="+encodeURIComponent(payload)+"&id="+id);
+    if(qr){
+      const area=224,mx=118,my=822,quiet=4,cells=qr.size+quiet*2;
+      const cell=Math.max(2,Math.floor(area/cells));
+      const px=mx+Math.floor((area-cells*cell)/2),py=my+Math.floor((area-cells*cell)/2);
+      ctx.fillStyle="#ffffff";ctx.fillRect(mx-8,my-8,area+16,area+16);
+      ctx.strokeStyle=T.line;ctx.lineWidth=2.5;ctx.strokeRect(mx-8,my-8,area+16,area+16);
+      ctx.fillStyle="#111111";
+      for(let y=0;y<qr.size;y++)for(let x=0;x<qr.size;x++)
+        if(qr.get(y,x))ctx.fillRect(px+(x+quiet)*cell,py+(y+quiet)*cell,cell,cell);
+      ctx.fillStyle=T.soft;ctx.font="800 15px "+sans;ctx.textAlign="center";
+      ctx.fillText("SCAN TO VERIFY",mx+area/2,my+area+22);ctx.textAlign="left";
+    }
   }
   ctx.textAlign="left";ctx.fillStyle=T.soft;ctx.font="700 20px "+mono;
   ctx.fillText("ID  "+id,380,890);
   ctx.font="600 18px "+sans;
-  ctx.fillText(state.wm?"Preview only · earn your real ID by passing the Grand Exam":"Verify this ID at eganita.com/verify",380,924);
+  ctx.fillText(state.wm?"Preview only · earn your real ID by passing the Grand Exam":"Scan the QR — verify.html recomputes this checksum",380,924);
   ctx.fillText(state.wm?"100% FREE · no payment · no subscription":"Checksum-bound to name · score · date.",380,954);
   ctx.textAlign="center";ctx.fillStyle=T.soft;ctx.font="600 19px "+sans;
   ctx.fillText("Sutra-powered · machine-verified · no-bypass progression",W/2,H-84);
@@ -497,7 +615,7 @@ const ZONES=[
  {n:"04",t:"Designation",z:[250,530,1100,130],d:"'Certified Ganitagya · Mathematician' + do achievement lines, 27px."},
  {n:"05",t:"Metric chips",z:[430,660,740,120],d:"SCORE / INTEGRITY / DATE — mono 30px values, 2.5px ink border, 14px radius."},
  {n:"06",t:"Seal",z:[1180,780,330,300],d:"Gold star / rosette / ribbon. VERIFIED · eGANITA. Preview mode me FREE."},
- {n:"07",t:"Verification matrix",z:[90,800,260,260],d:"21×21 deterministic bit-matrix ID hash se; 3 finder anchors. Scan-style seal — source of truth ID hai."},
+ {n:"07",t:"Scannable QR",z:[90,800,260,285],d:"Real QR (ISO 18004, byte mode, ECC M) — scan opens verify.html with payload+ID; forced white panel, print-safe in every theme."},
  {n:"08",t:"ID & checksum",z:[360,850,720,130],d:"EGA-XXXXXX-XXXX · FNV-1a chain over name|score|date|integrity. Verify URL."},
  {n:"09",t:"Trust footer",z:[300,1010,1000,80],d:"'Sutra-powered · machine-verified · no-bypass progression' — 19px."}
 ];

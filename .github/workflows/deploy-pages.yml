@@ -28,7 +28,7 @@ jobs:
       - name: Prepare site artifact
         run: |
           mkdir -p public
-          cp index.html certificate.html 404.html public/
+          cp index.html certificate.html verify.html 404.html public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
