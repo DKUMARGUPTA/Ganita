@@ -1,8 +1,14 @@
-# 🌏 eGanita — Math Concepts in Every Language / हर भाषा में गणित
+# 🌏 Ganita — Math Concepts in Every Language / हर भाषा में गणित
 
-**eGanita** is a free, single-file math-concept academy built on the classical Vedic sutras — 16 visual lessons, 80 quiz checkpoints, a 12-drill speed arena and a sutra library, translated into **30 world languages** including four right-to-left scripts (Arabic, Urdu, Farsi, Hebrew).
+**Ganita (eGanita)** is a free, single-file math-concept academy built on the classical Vedic sutras — 16 visual lessons, 80 quiz checkpoints, a 12-drill speed arena and a sutra library, translated into **30 world languages** including four right-to-left scripts (Arabic, Urdu, Farsi, Hebrew). Plus the **Certificate Format Studio** — the checksum-bound Grand Certification specimen.
 
-**eGanita** एक फ्री मैथ-कॉन्सेप्ट अकैडमी है — 16 विज़ुअल पाठ, 80 क्विज़ चेकपॉइंट, स्पीड एरेना और सूत्र लाइब्रेरी, सब कुछ **30 भाषाओं** में। एक ही HTML फाइल, बिना इंटरनेट भी चलती है, कोई tracking नहीं।
+**Ganita (eGanita)** एक फ्री मैथ-कॉन्सेप्ट अकैडमी है — 16 विज़ुअल पाठ, 80 क्विज़ चेकपॉइंट, स्पीड एरेना और सूत्र लाइब्रेरी, सब कुछ **30 भाषाओं** में। एक ही HTML फाइल, बिना इंटरनेट भी चलती है, कोई tracking नहीं।
+
+## 🌐 Live
+
+- **GitHub Pages (auto-deploy on push):** https://dkumargupta.github.io/Ganita/ — the included workflow deploys on every push to `main`.
+- **Vercel / Netlify / Cloudflare Pages:** import this repo — zero config (`vercel.json` included).
+- Works offline: download `index.html`, open anywhere.
 
 ## ✨ Features
 

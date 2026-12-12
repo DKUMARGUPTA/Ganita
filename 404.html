@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · eGanita</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#0b1220;--amber:#f6b40e;--teal2:#149070;--pink:#ff5d8f;--chalk:#eaf4ec;--soft:#9db4a6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:
+    radial-gradient(900px 500px at 80% -10%,rgba(20,144,112,.25),transparent 60%),
+    radial-gradient(700px 500px at -10% 60%,rgba(255,93,143,.12),transparent 60%),
+    var(--ink);color:var(--chalk);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px}
+  .card{max-width:520px}
+  .mark{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;border:3px solid var(--amber);display:flex;align-items:center;justify-content:center}
+  .mark svg{width:44px;height:44px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,9vw,72px);font-weight:900}
+  h1 .grad{background:linear-gradient(92deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{color:var(--soft);margin:14px 0 26px;font-size:16px;line-height:1.6}
+  a.btn{display:inline-block;background:var(--teal2);color:#fff;border:2px solid #0a3a2d;border-radius:12px;padding:12px 22px;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 var(--amber);transition:.15s}
+  a.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--amber)}
+  .hint{font-size:12.5px;color:var(--soft);margin-top:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f6b40e" stroke-width="2.5"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#149070" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#ff5d8f"/></svg></div>
+  <h1>4<span class="grad">0</span>4</h1>
+  <p>Yeh page eGanita ke syllabus me nahi hai.<br>Chalo wahan chalte hain jahan ganit hai.</p>
+  <a class="btn" href="/">← eGanita Academy</a>
+  <p class="hint">Redirecting in <span id="s">8</span>s…</p>
+</div>
+<script>let n=8;setInterval(()=>{if(--n<=0)location.replace("/");else document.getElementById("s").textContent=n;},1000);</script>
+</body>
+</html>
