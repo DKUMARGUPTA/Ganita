@@ -46,6 +46,7 @@ Full step-by-step guide (GitHub → Vercel → domain → optional Supabase): se
 
 ```
 index.html            ← the whole site (self-contained)
+certificate.html      ← Certificate Format Studio (Grand Certification spec, live preview)
 supabase/schema.sql   ← optional leaderboard schema (RLS enabled)
 tools/
   i18n/*.json         ← 30 language dictionaries (218 keys)
