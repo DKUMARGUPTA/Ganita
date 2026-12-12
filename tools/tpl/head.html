@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eGanita — Multilingual Math Concepts · 16 visual lessons in 30 languages</title>
 <meta name="description" content="Free visual math-concept academy built on the Vedic sutras — 16 lessons, quizzes and a speed arena, translated into 30 world languages including right-to-left scripts. One file, offline, no tracking.">
@@ -163,6 +164,10 @@ section.view.on{display:block}
 #lessonList .lchip{font-size:12.5px}
 .lesson-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .quiz-opt{display:block;width:100%;text-align:start;background:#fff;border:2px solid #1d3226;border-radius:10px;padding:11px 14px;margin:7px 0;font-size:15px;font-weight:700;color:var(--tx);transition:.15s;font-family:var(--mono)}
+.edot{width:10px;height:10px;border-radius:50%;background:#c3d4c8;display:inline-block}
+.edot.done{background:var(--teal2)}
+.edot.cur{outline:2px solid var(--amber);outline-offset:1px}
+#examQ{direction:ltr;text-align:center}
 .quiz-opt:hover{background:#fff8dd;transform:translateX(3px)}
 [dir="rtl"] .quiz-opt:hover{transform:translateX(-3px)}
 .quiz-opt.right{background:#c9f2d9;border-color:#0b6b45}

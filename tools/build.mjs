@@ -1,8 +1,12 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import url from 'node:url';
 
-const TPL = '/home/z/my-project/scripts/tpl';
-const OUT = '/home/z/my-project/download/eganita-multilingual.html';
-const I18NDIR = '/home/z/my-project/scripts/i18n';
+const HERE = path.dirname(url.fileURLToPath(import.meta.url)); // tools/
+const ROOT = path.resolve(HERE, '..');                          // repo root
+const TPL = path.join(HERE, 'tpl');
+const OUT = path.join(ROOT, 'index.html');
+const I18NDIR = path.join(HERE, 'i18n');
 
 const en = JSON.parse(fs.readFileSync(I18NDIR + '/en.json', 'utf8'));
 const dicts = { en };

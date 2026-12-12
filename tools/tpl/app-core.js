@@ -85,7 +85,20 @@ function applyI18n() {
 /* ===== state ===== */
 function freshState() { return { xp: 0, done: {}, best: 0 }; }
 let S = freshState();
-try { const raw = localStorage.getItem("eganita_state"); if (raw) S = Object.assign(freshState(), JSON.parse(raw)); } catch (e) {}
+try {
+  const raw = localStorage.getItem("eganita_state");
+  if (raw) {
+    const p = JSON.parse(raw);
+    S = Object.assign(freshState(), p);
+    /* sanitize: storage is user-writable — clamp to sane shapes so tampering can't break rendering */
+    S.xp = Math.max(0, Math.floor(+S.xp || 0));
+    S.best = Math.max(0, Math.floor(+S.best || 0));
+    if (typeof S.done !== "object" || !S.done) S.done = {};
+    for (const k of Object.keys(S.done)) if (!/^\d+$/.test(k) || !(S.done[k] >= 0)) delete S.done[k];
+    if (S.exam && (typeof S.exam !== "object" || !(S.exam.score >= 0 && S.exam.score <= 100) ||
+        !(S.exam.integrity >= 0 && S.exam.integrity <= 100) || !/^\d{4}-\d{2}-\d{2}$/.test(S.exam.date || ""))) delete S.exam;
+  }
+} catch (e) {}
 function save() { try { localStorage.setItem("eganita_state", JSON.stringify(S)); } catch (e) {} }
 function addXP(n) { S.xp += n; save(); updateHUD(); }
 function updateHUD() {
@@ -102,7 +115,7 @@ function toast(msg, gold) {
 }
 
 /* ===== router ===== */
-const VIEWS = ["home", "roadmap", "learn", "arena", "sutras", "langs"];
+const VIEWS = ["home", "roadmap", "learn", "exam", "arena", "sutras", "langs"];
 function route(noPush) {
   const h = (location.hash || "#/").replace(/^#\/?/, "");
   const parts = h.split("/");
@@ -114,11 +127,13 @@ function route(noPush) {
   if (v === "home") { renderCurrMap(); startHeroDemo(); }
   if (v === "roadmap") renderRoadmap();
   if (v === "learn") { buildLevelFilter(); renderLessonList(); renderLesson(parts[1] ? +parts[1] : 1); }
+  if (v === "exam") renderExam();
   if (v === "arena") arenaOnRoute();
   if (v === "sutras") renderSutras();
   if (v === "langs") renderLangs();
   if (v !== "home") stopHeroDemo();
   if (v !== "arena" && ARENA.on) endArena();
+  if (v !== "exam" && EXAM.on) endExam(true);
   window.scrollTo({ top: 0, behavior: "auto" });
   requestAnimationFrame(observeReveals);
 }

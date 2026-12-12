@@ -29,15 +29,18 @@ Logical fixes needed to take this from "working demo" to "production", prioritiz
 2. **Signed payloads.** Sign the payload server-side (Ed25519) and put the signature in the QR
    (`…&sig=…`). Then verification is cryptographic, not just checksum equality, and the salt
    stops mattering.
-3. **Issuance flow integration.** Grand Exam completion (score ≥ 75, integrity ≥ 50, all gates
-   server-verified) should auto-fill the certificate — never let the learner type their own
-   score into an earned certificate.
-4. **Exam integrity.** Quiz/exam gates currently run client-side; move attempt validation
-   (timing, randomized question seeds, XP awards) behind an API so progression can't be
-   patched from devtools.
-5. **Finish translations.** 28/30 languages complete; `th` (217 strings), `fil` (32) and 21
-   strings across 7 languages pending — run `node tools/translate.mjs th,fil` when the API
-   quota resets. Missing strings fall back to English (no blanks).
+3. ✅ **Issuance flow, client-side edition.** The Academy now has a real **Grand Exam** view:
+   locked until all 16 lessons are proven, 16 questions (one per lesson), 8-minute timer,
+   pass at 75% with integrity penalised 15% per tab-hide, answer review, retry. A pass is
+   stored (`eganita_state.exam`) and the Certificate Studio offers a "Load Grand Exam result"
+   button — score/date/integrity come from the attempt, only the name is typed by the
+   recipient. The server-side version (1–2) still supersedes this.
+4. **Exam integrity, server-side.** The exam's proctoring (tab-hide penalties, question
+   randomness, XP awards) runs client-side and is honest-by-design but not tamper-proof;
+   move attempt validation behind an API when the ledger lands.
+5. **Finish translations.** The 24 exam strings ship in English + Hindi; other languages fall
+   back to English (no blanks) — run `node tools/translate.mjs` for the full set when the API
+   quota resets. Missing strings never render empty.
 
 ## P2 — Polish & scale
 
@@ -59,3 +62,8 @@ Logical fixes needed to take this from "working demo" to "production", prioritiz
   (1383 data cells + 7 remainder for v6, 1936 + 0 for v8).
 - End-to-end: browser-rendered canvas → jsQR → exact URL match, 4/4 cases.
 - `verify.html`: 7 verdict paths tested, mobile 375 px clean, zero console errors.
+- Full-site audit: CSP enforced (cross-origin fetch blocked, zero external requests), tampered
+  localStorage sanitized, quiz no longer completable by skipping questions, arena rejects
+  `"12abc"`, 404 redirect fixed for project-pages path, Grand Exam pass/fail/abandon/retake
+  tested, earned-result bridge into the Certificate Studio tested, mobile 375 px clean on all
+  four pages, RTL verified for Arabic, Hindi UI verified.

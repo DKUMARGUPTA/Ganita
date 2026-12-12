@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>eGanita · Certificate Format Studio</title>
 <meta name="description" content="The eGanita Grand Certification format, live: checksum-bound ID, five themes, security zones — design the earned certificate for the multilingual math academy.">
@@ -268,6 +269,7 @@ footer .fine{font-size:12px;color:var(--chalk-soft);margin-top:12px}
         </div>
         <div id="certBar">
           <span id="idChip">ID: —</span>
+          <button id="bEarned" hidden class="btn sm amber">🎓 Load Grand Exam result</button>
           <a class="chip" href="verify.html" style="color:var(--mint)">📷 Scan QR → verify.html</a>
           <span class="chip hot">₹0 · no payment · no subscription</span>
         </div>
@@ -683,6 +685,17 @@ function bindControls(){
     state.seal=pick(["star","rosette","ribbon"]);state.nameSize=ri(76,96);
     syncControls();Snd.chime();requestRender();toast("🎲 Randomized — naya specimen ready.");};
   $("bReset").onclick=()=>{state=Object.assign({},DEF,{date:today()});syncControls();Snd.blip();requestRender();toast("↺ Reset to default format.");};
+  /* Grand Exam bridge: if the Academy has a passed exam on record, offer to load it (client-side ledger until the server one lands) */
+  try{
+    const ac=JSON.parse(localStorage.getItem("eganita_state")||"null");
+    if(ac&&ac.exam&&ac.exam.score>=75&&ac.exam.integrity>=50&&/^\d{4}-\d{2}-\d{2}$/.test(ac.exam.date||"")){
+      const eb=$("bEarned");eb.hidden=false;
+      eb.onclick=()=>{state.score=Math.max(75,Math.min(100,Math.round(+ac.exam.score)));
+        state.integrity=Math.max(50,Math.min(100,Math.round(+ac.exam.integrity)));
+        state.date=ac.exam.date;state.wm=false;syncControls();Snd.chime();requestRender();
+        toast("🎓 Grand Exam result loaded — score "+state.score+"%, integrity "+state.integrity+"% ("+ac.exam.date+"). Name khud type karo — recipient aap ho.");};
+    }
+  }catch(e){}
   $("bPng").onclick=()=>{const a=document.createElement("a");
     a.href=$("cert").toDataURL("image/png");a.download="eganita-certificate-"+currentId()+".png";a.click();
     Snd.chime();burst(innerWidth/2,innerHeight/2,50);toast("⬇ PNG downloaded — "+currentId());};

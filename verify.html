@@ -143,9 +143,10 @@ function setVerdict(kind,title,text,icon){
   $("vTitle").textContent=title;$("vText").textContent=text;}
 function setChain(payload,c){
   $("cPayload").textContent=payload;$("cH1").textContent=c.h1;$("cH2").textContent=c.h2;$("cId").textContent=c.id;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function showFields(name,score,date,integrity){
   $("vChips").innerHTML=[["NAME",name],["SCORE",score+"%"],["INTEGRITY",integrity+"%"],["DATE",date]]
-    .map(ch=>'<span class="chip">'+ch[0]+' <b>'+String(ch[1]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</b></span>").join("");}
+    .map(ch=>'<span class="chip">'+esc(ch[0])+' <b>'+esc(ch[1])+"</b></span>").join("");}
 function verdict(payload,id){
   if(id==="EGA-PREVIEW-0000"){
     setChain(payload,chainOf(payload));

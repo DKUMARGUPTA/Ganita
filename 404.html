@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 · eGanita</title>
 <meta name="robots" content="noindex">
@@ -28,9 +29,9 @@
   <div class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f6b40e" stroke-width="2.5"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#149070" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#ff5d8f"/></svg></div>
   <h1>4<span class="grad">0</span>4</h1>
   <p>Yeh page eGanita ke syllabus me nahi hai.<br>Chalo wahan chalte hain jahan ganit hai.</p>
-  <a class="btn" href="/">← eGanita Academy</a>
+  <a class="btn" href="/Ganita/">← eGanita Academy</a>
   <p class="hint">Redirecting in <span id="s">8</span>s…</p>
 </div>
-<script>let n=8;setInterval(()=>{if(--n<=0)location.replace("/");else document.getElementById("s").textContent=n;},1000);</script>
+<script>let n=8;setInterval(()=>{if(--n<=0)location.replace("/Ganita/");else document.getElementById("s").textContent=n;},1000);</script>
 </body>
 </html>

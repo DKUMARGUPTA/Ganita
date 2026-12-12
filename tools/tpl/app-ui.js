@@ -99,7 +99,7 @@ function renderLesson(id) {
   const nid = nextLessonId();
   const lv = LEVELS.find(x => x.n === l.lvl);
   const done = !!S.done[l.id];
-  LQ = { id: l.id, qs: l.gen(), answered: 0, correct: 0 };
+  LQ = { id: l.id, qs: l.gen(), flags: new Array(5).fill(false), correct: 0 };
   const qs = LQ.qs.map((q, qi) =>
     '<div class="card" style="margin-bottom:12px" id="qz' + qi + '"><div style="font-size:12px;font-weight:800;color:var(--tx-soft);margin-bottom:6px">' +
     esc(t("learn.of", { i: qi + 1, n: 5 })) + '</div><div class="mono" style="font-size:19px;font-weight:800;margin-bottom:8px">' + q.q + "</div>" +
@@ -134,7 +134,7 @@ function renderLesson(id) {
   document.querySelectorAll(".quiz-opt").forEach(b => b.onclick = () => answerQuiz(+b.dataset.q, +b.dataset.o, b));
 }
 function answerQuiz(qi, oi, btn) {
-  if (!LQ || LQ.answered > qi) return;
+  if (!LQ || LQ.flags[qi]) return;   /* one attempt per question — all five required to finish */
   const q = LQ.qs[qi];
   const card = document.getElementById("qz" + qi);
   card.querySelectorAll(".quiz-opt").forEach((b, j) => {
@@ -146,8 +146,8 @@ function answerQuiz(qi, oi, btn) {
   exp.style.display = "";
   exp.innerHTML = (oi === q.a ? "✅ <b>" + esc(t("learn.right")) + "</b> " : "❌ <b>" + esc(t("learn.wrong")) + "</b> ") + esc(q.exp);
   if (oi === q.a) LQ.correct++;
-  LQ.answered = qi + 1;
-  if (LQ.answered === 5) {
+  LQ.flags[qi] = true;
+  if (LQ.flags.every(Boolean)) {
     const pass = LQ.correct >= 4;
     const prevBest = S.done[LQ.id] || 0;
     if (pass) {
@@ -235,7 +235,7 @@ function arenaAnswer(skip) {
   if (!ARENA.on) return;
   const q = ARENA.qs[ARENA.i];
   const inp = document.getElementById("arenaInput");
-  const ok = !skip && Math.abs(parseFloat(inp.value) - q.a) < 1e-9 && inp.value.trim() !== "";
+  const ok = !skip && Number(inp.value) === q.a && inp.value.trim() !== "";
   const dot = document.querySelectorAll("#arenaDots i")[ARENA.i];
   if (dot) dot.classList.add(ok ? "ok" : "no");
   if (ok) {
@@ -284,13 +284,130 @@ function bindArena() {
   document.addEventListener("visibilitychange", () => {
     if (ARENA.on && document.hidden) ARENA.paused = true;
     else if (ARENA.on) ARENA.paused = false;
+    if (EXAM.on && document.hidden) EXAM.pauses++;   /* every tab-hide during the exam costs integrity */
   });
+}
+
+/* ===== grand exam ===== */
+const EXAM = { on: false, qs: [], picks: [], flags: [], i: 0, pauses: 0, timer: 0, time: 480 };
+function examEligible() { return LESSONS.every(l => S.done[l.id]); }
+function examBest() { return (S.exam && S.exam.score >= 75 && S.exam.integrity >= 50) ? S.exam : null; }
+function examResultCard(res, compact) {
+  return '<div class="card g" style="margin-top:16px;text-align:center"><h3 style="font-size:21px">🏅 ' +
+    esc(t("exam.passed", { s: res.score, g: res.integrity })) + "</h3>" +
+    '<p style="color:var(--tx-soft)">' + esc(t("exam.ondate", { d: res.date })) + "</p>" +
+    (compact ? '<a class="btn sm amber" style="margin-top:10px;display:inline-block" href="certificate.html">🏅 ' + esc(t("exam.tocert")) + "</a>" : "") + "</div>";
+}
+function renderExam() {
+  const body = document.getElementById("examBody");
+  const best = examBest();
+  if (EXAM.on) { renderExamPlay(); return; }
+  if (!examEligible()) {
+    const done = LESSONS.filter(l => S.done[l.id]).length;
+    body.innerHTML = '<div class="card y" style="text-align:center;padding:26px"><div style="font-size:40px">🔒</div>' +
+      '<h3 style="margin:6px 0">' + esc(t("exam.locked")) + "</h3>" +
+      '<p style="color:var(--tx-soft)">' + esc(t("exam.lockedp", { n: done, m: 16 })) + "</p>" +
+      '<div style="margin-top:14px"><a class="btn amber" href="#/learn/' + nextLessonId() + '">' + esc(t("exam.tolearn")) + "</a></div></div>" +
+      (best ? examResultCard(best, true) : "");
+    return;
+  }
+  body.innerHTML = '<div class="card g" style="text-align:center;padding:26px"><div style="font-size:40px">🎓</div>' +
+    '<h3 style="margin:6px 0">' + esc(t("exam.ready")) + "</h3>" +
+    '<p style="color:var(--tx-soft);max-width:520px;margin:0 auto">' + esc(t("exam.readyp")) + "</p>" +
+    '<div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
+    '<button class="btn amber" id="examStart">' + esc(t("exam.start")) + "</button>" +
+    '<a class="btn paper" href="certificate.html">🏅 ' + esc(t("exam.tocert")) + "</a></div></div>" +
+    (best ? examResultCard(best, true) : "");
+  document.getElementById("examStart").onclick = startExam;
+}
+function startExam() {
+  EXAM.on = true;
+  EXAM.qs = LESSONS.map(l => l.gen()[0]);
+  EXAM.picks = new Array(16).fill(null);
+  EXAM.flags = new Array(16).fill(false);
+  EXAM.i = 0; EXAM.pauses = 0; EXAM.time = 480;
+  clearInterval(EXAM.timer);
+  EXAM.timer = setInterval(() => {
+    if (!EXAM.on || document.hidden) return;
+    EXAM.time--;
+    const tv = document.getElementById("examTimer");
+    if (tv) { tv.textContent = Math.max(0, EXAM.time); tv.classList.toggle("low", EXAM.time <= 60); }
+    if (EXAM.time <= 0) endExam(false);
+  }, 1000);
+  renderExamPlay();
+}
+function examPick(oi) {
+  if (!EXAM.on || EXAM.flags[EXAM.i]) return;
+  EXAM.picks[EXAM.i] = oi;
+  EXAM.flags[EXAM.i] = true;
+  renderExamPlay();
+}
+function examGo(d) {
+  if (!EXAM.on) return;
+  const ni = EXAM.i + d;
+  if (ni < 0 || ni >= 16) return;
+  EXAM.i = ni;
+  renderExamPlay();
+}
+function renderExamPlay() {
+  const q = EXAM.qs[EXAM.i];
+  const answered = EXAM.flags.filter(Boolean).length;
+  document.getElementById("examBody").innerHTML =
+    '<div class="arena-hud">' +
+    '<span class="hud-box">⏱ <b id="examTimer">' + EXAM.time + "</b>s</span>" +
+    '<span class="hud-box">' + esc(t("exam.qof", { i: EXAM.i + 1, m: 16 })) + "</span>" +
+    '<span class="hud-box">✅ ' + answered + "/16</span>" +
+    '<span class="hud-box">🙈 ' + esc(t("exam.pauses")) + ': <b>' + EXAM.pauses + "</b></span></div>" +
+    '<div id="examQ" class="mono" style="font-size:24px;font-weight:800;margin:18px 0">' + q.q + "</div>" +
+    '<div style="display:grid;gap:8px;max-width:420px">' +
+    q.opts.map((o, oi) => '<button class="quiz-opt' + (EXAM.flags[EXAM.i] && EXAM.picks[EXAM.i] === oi ? " right" : "") + '" data-o="' + oi + '"' +
+      (EXAM.flags[EXAM.i] ? " disabled" : "") + '><span class="mono">' + "ABCDEF"[oi] + '.</span> <span class="word">' + esc(o) + "</span></button>").join("") + "</div>" +
+    '<div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
+    (EXAM.i > 0 ? '<button class="btn paper sm" id="examPrev">← ' + esc(t("exam.prev")) + "</button>" : "") +
+    (EXAM.i < 15 ? '<button class="btn paper sm" id="examNext">' + esc(t("exam.next")) + " →</button>" : "") +
+    (answered === 16 ? '<button class="btn amber" id="examFinish">' + esc(t("exam.finish")) + "</button>" : "") +
+    '<button class="btn danger sm" id="examQuit">' + esc(t("exam.quit")) + "</button></div>" +
+    '<div style="display:flex;gap:5px;justify-content:center;margin-top:14px">' +
+    EXAM.flags.map((f, j) => '<i class="edot' + (f ? " done" : "") + (j === EXAM.i ? " cur" : "") + '"></i>').join("") + "</div>";
+  document.querySelectorAll("#examBody .quiz-opt").forEach(b => b.onclick = () => examPick(+b.dataset.o));
+  const pv = document.getElementById("examPrev"), nx = document.getElementById("examNext"),
+        fn = document.getElementById("examFinish"), qt = document.getElementById("examQuit");
+  if (pv) pv.onclick = () => examGo(-1);
+  if (nx) nx.onclick = () => examGo(1);
+  if (fn) fn.onclick = () => endExam(false);
+  if (qt) qt.onclick = () => endExam(true);
+}
+function endExam(discard) {
+  clearInterval(EXAM.timer);
+  if (!EXAM.on) return;
+  EXAM.on = false;
+  if (discard) { toast("🚪 " + t("exam.discarded")); renderExam(); return; }
+  const correct = EXAM.qs.reduce((n, q, i) => n + (EXAM.picks[i] === q.a ? 1 : 0), 0);
+  const score = Math.round(correct / 16 * 100);
+  const integrity = Math.max(0, 100 - EXAM.pauses * 15);
+  const pass = score >= 75 && integrity >= 50;
+  if (pass) S.exam = { score: score, integrity: integrity, date: new Date().toISOString().slice(0, 10) };
+  addXP(pass ? 40 : 5); save();
+  const body = document.getElementById("examBody");
+  body.innerHTML = '<div class="card ' + (pass ? "g" : "y") + '" style="text-align:center;padding:26px"><div style="font-size:44px">' + (pass ? "🎉" : "🔁") + "</div>" +
+    "<h3 style=\"font-size:24px;margin:8px 0\">" + esc(t("exam.scoreline", { c: correct, m: 16, s: score })) + "</h3>" +
+    '<p style="color:var(--tx-soft)">' + esc(t("exam.integrityline", { g: integrity })) + "</p>" +
+    (pass ? '<p style="color:var(--tx-soft)">' + esc(t("exam.ondate", { d: S.exam.date })) + "</p>" :
+      (score < 75 ? '<p style="color:var(--tx-soft)">' + esc(t("exam.failScore", { s: score })) + "</p>" : "") +
+      (integrity < 50 ? '<p style="color:var(--tx-soft)">' + esc(t("exam.failInt", { g: integrity })) + "</p>" : "")) +
+    '<div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
+    (pass ? '<a class="btn amber" href="certificate.html">🏅 ' + esc(t("exam.tocert")) + "</a>" : "") +
+    '<button class="btn paper" id="examRetry">' + esc(t("exam.retry")) + "</button></div></div>" +
+    '<div class="card" style="margin-top:14px"><div class="exsteps">' +
+    EXAM.qs.map((q, i) => '<div class="stline mono">' + (i + 1) + ". " + (EXAM.picks[i] === q.a ? "✅" : "❌") + " " + q.q + " → <b>" + q.a + "</b></div>").join("") + "</div></div>";
+  document.getElementById("examRetry").onclick = startExam;
+  if (pass) toast("🎉 " + t("exam.passed", { s: score, g: integrity }), true);
 }
 
 /* ===== languages page ===== */
 function renderLangs() {
   document.getElementById("langGrid").innerHTML = LANGS.map(l =>
-    '<div class="lang-card' + (l.c === CUR ? " on" : "") + '" onclick="applyLang(\'' + l.c + '\');toast(\'🌐 ' + l.n + '\')">' +
+    '<div class="lang-card' + (l.c === CUR ? " on" : "") + '" onclick="applyLang(\'' + l.c + '\');toast(\'🌐 ' + esc(l.n) + '\')">' +
     '<div><div class="ln">' + l.n + '</div><div class="lc mono">' + l.c.toUpperCase() + "</div></div>" +
     '<div class="badges">' + (l.c === CUR ? '<span class="cur-b">' + esc(t("langs.current")) + "</span>" : "") +
     (l.rtl ? '<span class="rtl-b">' + esc(t("langs.rtl")) + "</span>" : "") + "</div></div>").join("");
