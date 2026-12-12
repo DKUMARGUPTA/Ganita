@@ -45,15 +45,21 @@ Logical fixes needed to take this from "working demo" to "production", prioritiz
 ## P2 — Polish & scale
 
 6. **Custom domain** (eganita.com) on GitHub Pages or Vercel — update `VERIFY_URL` in
-   `certificate.html` (single constant) when the domain lands, so QRs point at it.
-7. **og:image** — a 1200×630 preview card for WhatsApp/social sharing of both pages.
-8. **PWA/offline** — the site works offline as a downloaded file; a tiny service worker +
-   manifest would make the *hosted* version installable and offline-capable too.
-9. **Privacy & terms pages** — one static page each; the site is already tracker-free.
+   `certificate.html` (single constant) and the `og:url`/`og:image` meta tags when the domain
+   lands, so QRs and social previews point at it.
+7. ✅ **og:image** — `og.png` (1200×630, `tools/make_assets.py`) linked from all pages with
+   `twitter:card`; regenerate after a rebrand.
+8. ✅ **PWA/offline** — `manifest.json` + `icons/` + `sw.js` (cache-first, same-origin only,
+   versioned cache). Installable on https; silently skipped on http/localhost.
+9. ✅ **Privacy & terms** — one plain-words page (`privacy.html`) covering zero-collection,
+   the three localStorage keys, children-safety and terms of use; linked from the footer.
 10. **Leaderboard hardening** — when Supabase goes live: rate-limit writes, validate scores
     server-side, add an abuse cooldown.
 11. **Backups** — XP/progress is localStorage-only; add export/import (JSON file) in settings.
 12. **Monitoring** — a free uptime ping on the Pages URL; optional lightweight error tracking.
+13. **Translations** — exam/logic/gym strings ship in English + Hindi; the other 28 languages
+    fall back to English (never blank). `node tools/translate.mjs` fills the rest when the API
+    quota allows; `node tools/test-gens.mjs` (≈21k checks) must pass after any generator edit.
 
 ## Verification log (this repo)
 
@@ -67,3 +73,7 @@ Logical fixes needed to take this from "working demo" to "production", prioritiz
   `"12abc"`, 404 redirect fixed for project-pages path, Grand Exam pass/fail/abandon/retake
   tested, earned-result bridge into the Certificate Studio tested, mobile 375 px clean on all
   four pages, RTL verified for Arabic, Hindi UI verified.
+- Generator harness `tools/test-gens.mjs`: ≈21k checks over all 16 lesson generators, 4 logic
+  types and 6 gym topics — structure (unique options, answer present, explanation) plus deep
+  math verification (recomputes every gym answer from the question text, decodes every cipher).
+  Catches duplicates and wrong answers before deploy; must pass before any generator change.

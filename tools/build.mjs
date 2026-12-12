@@ -30,6 +30,7 @@ let html = fs.readFileSync(TPL + '/head.html', 'utf8')
   + 'window.I18N = ' + JSON.stringify(ordered).replace(/<\//g, '<\\/') + ';\n'
   + fs.readFileSync(TPL + '/app-core.js', 'utf8') + '\n'
   + fs.readFileSync(TPL + '/app-lessons.js', 'utf8') + '\n'
+  + fs.readFileSync(TPL + '/app-logic.js', 'utf8') + '\n'
   + fs.readFileSync(TPL + '/app-viz.js', 'utf8') + '\n'
   + fs.readFileSync(TPL + '/app-ui.js', 'utf8') + '\n'
   + '</script>\n</body>\n</html>\n';

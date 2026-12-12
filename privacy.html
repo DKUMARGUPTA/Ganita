@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy &amp; Terms · eGanita</title>
+<meta name="description" content="eGanita collects nothing: no accounts, no cookies, no analytics. What stays on your device and the terms of use, in plain words.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy & Terms — eGanita">
+<meta property="og:description" content="No accounts, no cookies, no analytics. Plain-words privacy and terms.">
+<meta property="og:image" content="https://dkumargupta.github.io/Ganita/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1220' stroke='%23f6b40e' stroke-width='2.5'/%3E%3Cpath d='M9 9 L23 23 M23 9 L9 23' stroke='%23149070' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23ff5d8f'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<style>
+  :root{--ink:#0b1220;--ink2:#101b30;--amber:#f6b40e;--teal2:#149070;--pink:#ff5d8f;--chalk:#eaf4ec;--soft:#9db4a6;--line:#22345a}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(900px 500px at 80% -10%,rgba(20,144,112,.22),transparent 60%),
+    radial-gradient(700px 500px at -10% 60%,rgba(255,93,143,.10),transparent 60%),var(--ink);
+    color:var(--chalk);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.65;padding:32px 18px 60px}
+  .wrap{max-width:720px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:26px}
+  .brand b{font-size:20px}
+  .brand .e{color:var(--amber)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,5.4vw,44px);margin-bottom:6px}
+  h1 .grad{background:linear-gradient(92deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .upd{color:var(--soft);font-size:13px;margin-bottom:28px}
+  h2{font-size:19px;margin:30px 0 10px;color:var(--amber)}
+  p,li{color:var(--chalk);font-size:15.5px;margin-bottom:10px}
+  ul{padding-left:22px;margin-bottom:10px}
+  .card{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;font-size:13px;color:var(--soft)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th{color:var(--soft);text-align:left;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid rgba(34,52,90,.5);vertical-align:top}
+  td .mono{color:var(--chalk)}
+  .fine{color:var(--soft);font-size:13px;margin-top:26px}
+  a{color:var(--amber)}
+  .btn{display:inline-block;background:var(--teal2);color:#fff;border:2px solid #0a3a2d;border-radius:12px;padding:11px 20px;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 var(--amber);margin-top:10px;transition:.15s}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f6b40e" stroke-width="2.5"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#149070" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#ff5d8f"/></svg><b><span class="e">e</span>Ganita</b></a>
+  <h1>Privacy <span class="grad">&amp;</span> Terms</h1>
+  <p class="upd">Plain words, last updated 12 December 2026. एक लाइन में: हम कुछ भी collect नहीं करते।</p>
+
+  <h2>What we collect</h2>
+  <p>Nothing. eGanita has no accounts, no sign-up, no server of its own. There is no database of learners, no email list, and nothing to leak. The site is a set of static files served by GitHub Pages; it never sends your data anywhere because there is nowhere to send it.</p>
+
+  <h2>What stays on your device</h2>
+  <p>Your progress, language choice and certificate-studio settings are saved in your browser's <b>localStorage</b> — on your device only, visible only to this site. Clearing your browser data erases them completely. These are the three keys we write:</p>
+  <div class="card">
+    <table>
+      <tr><th>Key</th><th>What it holds</th></tr>
+      <tr><td class="mono">eganita_lang</td><td>The interface language you picked (30 options).</td></tr>
+      <tr><td class="mono">eganita_state</td><td>Your XP, proven lessons, arena best score, logic-lab streak, math-gym bests, and your Grand Exam result — all on this device.</td></tr>
+      <tr><td class="mono">eganita.cert</td><td>Certificate Studio format choices (name typed by you, theme, border, seal).</td></tr>
+    </table>
+  </div>
+
+  <h2>Cookies, ads, analytics</h2>
+  <p>No cookies. No ads. No analytics, trackers, fonts, CDNs or any other third-party requests — the pages make <b>zero external network requests</b>, enforced by a strict Content-Security-Policy in every page. The optional offline mode uses a small service worker that caches only this site's own files.</p>
+
+  <h2>Children</h2>
+  <p>eGanita is built for school students. Because nothing is collected — no names beyond what you type for your own certificate preview, no profiles, no communication channels — it is safe for children by design. Parents: everything stays in the child's own browser.</p>
+
+  <h2>Certificates</h2>
+  <p>Certificates made in the Studio are format specimens verified by a checksum, not authoritative documents. Until a server-side ledger exists, a pass result and its ID live only in your browser — honest by design, not tamper-proof. Don't use certificates for anything that matters legally.</p>
+
+  <h2>Terms of use</h2>
+  <ul>
+    <li>eGanita is free for personal learning, classroom use and sharing — forever, no subscription.</li>
+    <li>The content is provided as-is, with care but without warranty; math should always be double-checked with a teacher when it matters.</li>
+    <li>Please don't misrepresent a certificate as an official qualification, and don't rebrand or resell the material as your own product.</li>
+    <li>The name and code are the project's; link to it, teach with it, share the URL freely.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions, corrections or a privacy request (there is nothing to delete on our side, but we will still answer): open an issue on the project's GitHub repository.</p>
+  <a class="btn" href="index.html">← Back to the Academy</a>
+  <p class="fine">This page itself loads no scripts from anywhere; the only script on it starts the optional offline cache.</p>
+</div>
+<script>if("serviceWorker" in navigator && /^https:/.test(location.protocol)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>

@@ -6,6 +6,11 @@
 <title>Verify · eGanita</title>
 <meta name="description" content="Verify an eGanita Grand Certification ID — the checksum is recomputed from the certificate fields and compared with the printed ID.">
 <meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verify a certificate — eGanita">
+<meta property="og:description" content="Paste an EGA-XXXXXX-XXXX ID or scan the QR — the checksum is recomputed from the certificate fields.">
+<meta property="og:image" content="https://dkumargupta.github.io/Ganita/og.png">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1220' stroke='%23f6b40e' stroke-width='2.5'/%3E%3Cpath d='M9 9 L23 23 M23 9 L9 23' stroke='%23149070' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23ff5d8f'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -192,6 +197,8 @@ $("form").addEventListener("submit",e=>{
   history.replaceState(null,"",location.pathname+"?p="+encodeURIComponent(payload)+"&id="+encodeURIComponent(id||"EGA-PREVIEW-0000"));
   verdict(payload,id);
 });
+/* optional offline cache — same-origin only; silently skipped on http/localhost */
+if("serviceWorker" in navigator && /^https:/.test(location.protocol)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>

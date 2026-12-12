@@ -55,14 +55,14 @@ const LESSONS = [
     ex:["98 × 97 → deviations −2, −3","left: 98 − 3 = 95 (or 97 − 2)","right: (−2) × (−3) = 06","98 × 97 = 9506 ✓"],
     gen(){ const out=[]; for(let i=0;i<5;i++){ const d1=ri(1,9), d2=ri(1,9); const a=100-d1, b=100-d2;
       const c=a*b, unp=Number(String(a-d2)+String(d1*d2));
-      out.push(mkQ(a+" × "+b, c, [unp!==c?unp:c+100, c+100, c-100],
-        "left "+(a-d2)+" + right "+String(d1*d2).padStart(2,"0")+" → "+c+". Unpadded "+unp+" is the classic trap.")); }
+      out.push(mkQ(a+" × "+b, c, uniqueNums(c, [unp, c+100, c-100, c+200, c-200]),
+        "left "+(a-d2)+" + right "+String(d1*d2).padStart(2,"0")+" → "+c+"."+(unp!==c?" Unpadded "+unp+" is the classic trap.":""))); }
       return out; } },
   { id:9, lvl:2, icon:"📏", pill:"amber", viz:"sub",
     ex:["196 × 198 → working base 200 = 2 × 100","deviations: −4, −2","left: (196 − 2) × 2 = 388","right: (−4) × (−2) = 08","196 × 198 = 38808 ✓"],
     gen(){ const out=[]; for(let i=0;i<5;i++){ const d1=ri(2,9), d2=ri(2,9); const a=200-d1, b=200-d2;
-      const c=a*b;
-      out.push(mkQ(a+" × "+b, c, [c+200, c-1000, Number(String((a-d2)*2)+String(d1*d2).padStart(2,"0"))!==c?Number(String((a-d2)*2)+String(d1*d2).padStart(2,"0")):c+200],
+      const c=a*b, unp=Number(String((a-d2)*2)+String(d1*d2).padStart(2,"0"));
+      out.push(mkQ(a+" × "+b, c, uniqueNums(c, [c+200, c-1000, unp, c+100, c-200]),
         "left ("+a+" − "+d2+") × 2 = "+((a-d2)*2)+", right "+String(d1*d2).padStart(2,"0")+" → "+c+".")); }
       return out; } },
   { id:10, lvl:2, icon:"✨", pill:"pink", viz:"magic",

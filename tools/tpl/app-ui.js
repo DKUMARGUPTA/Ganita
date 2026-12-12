@@ -460,7 +460,11 @@ function bindShell() {
     });
   }, { passive: true });
 }
-bindShell(); buildLevelFilter(); bindArena();
+bindShell(); buildLevelFilter(); bindArena(); initLogic(); initGym();
+/* optional offline cache — same-origin only; silently skipped on http/localhost */
+if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 fillLangSel();
 CUR = detectLang();
 applyLang(CUR);

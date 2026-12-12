@@ -95,6 +95,9 @@ try {
     S.best = Math.max(0, Math.floor(+S.best || 0));
     if (typeof S.done !== "object" || !S.done) S.done = {};
     for (const k of Object.keys(S.done)) if (!/^\d+$/.test(k) || !(S.done[k] >= 0)) delete S.done[k];
+    S.lbest = Math.max(0, Math.floor(+S.lbest || 0));
+    if (typeof S.gym !== "object" || !S.gym) S.gym = {};
+    for (const k of Object.keys(S.gym)) if (!/^\d+$/.test(k) || !(S.gym[k] >= 0 && S.gym[k] <= 10)) delete S.gym[k];
     if (S.exam && (typeof S.exam !== "object" || !(S.exam.score >= 0 && S.exam.score <= 100) ||
         !(S.exam.integrity >= 0 && S.exam.integrity <= 100) || !/^\d{4}-\d{2}-\d{2}$/.test(S.exam.date || ""))) delete S.exam;
   }
@@ -115,7 +118,7 @@ function toast(msg, gold) {
 }
 
 /* ===== router ===== */
-const VIEWS = ["home", "roadmap", "learn", "exam", "arena", "sutras", "langs"];
+const VIEWS = ["home", "roadmap", "learn", "exam", "arena", "logic", "gym", "sutras", "langs"];
 function route(noPush) {
   const h = (location.hash || "#/").replace(/^#\/?/, "");
   const parts = h.split("/");
@@ -129,6 +132,8 @@ function route(noPush) {
   if (v === "learn") { buildLevelFilter(); renderLessonList(); renderLesson(parts[1] ? +parts[1] : 1); }
   if (v === "exam") renderExam();
   if (v === "arena") arenaOnRoute();
+  if (v === "logic") renderLogic();
+  if (v === "gym") renderGym();
   if (v === "sutras") renderSutras();
   if (v === "langs") renderLangs();
   if (v !== "home") stopHeroDemo();
