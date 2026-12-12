@@ -1,0 +1,174 @@
+<div id="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="scrollbar"></div>
+
+<nav id="nav">
+  <a href="#/" id="brand" aria-label="eGanita home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#f6b40e" stroke-width="2.5"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#149070" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="3.4" fill="#ff5d8f"/></svg>
+    <span><span class="e">e</span>Ganita</span>
+  </a>
+  <div id="navLinks">
+    <a href="#/" data-r="home" data-i18n="nav.home">Home</a><a href="#/roadmap" data-r="roadmap" data-i18n="nav.map">Roadmap</a><a href="#/learn/1" data-r="learn" data-i18n="nav.learn">Learn</a>
+    <a href="#/arena" data-r="arena" data-i18n="nav.arena">Arena</a><a href="#/sutras" data-r="sutras" data-i18n="nav.sutras">Sutras</a><a href="#/langs" data-r="langs" data-i18n="nav.langs">Languages</a>
+  </div>
+  <div id="navRight">
+    <select id="langSel" aria-label="Language"></select>
+    <span id="xpChip">⚡ 0 XP</span>
+    <button id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<main>
+<section class="view" id="view-home">
+  <div class="wrap">
+    <div id="hero">
+      <div>
+        <div class="kick"><span class="pill teal" data-i18n="hero.pill1">Class 1 → Graduation</span><span class="pill amber" data-i18n="hero.pill2">30 languages · one click</span><span class="pill green" data-i18n="hero.free">100% FREE</span></div>
+        <h1><span data-i18n="hero.t1">Math concepts,</span><br><span class="grad" data-i18n="hero.t2">in your language.</span></h1>
+        <p class="sub" data-i18n="hero.sub"></p>
+        <div class="cta">
+          <a class="btn amber" href="#/learn/1">🚀 <span data-i18n="hero.cta1">Start Lesson 1</span></a>
+          <a class="btn ghost" href="#/roadmap">🗺️ <span data-i18n="hero.cta2">See the Roadmap</span></a>
+          <a class="btn ghost" href="#/langs">🌐 <span data-i18n="nav.langs">Languages</span></a>
+        </div>
+      </div>
+      <div class="paper rv" id="heroDemo">
+        <div class="cap"><span>⚡</span> <span data-i18n="hero.demo">LIVE DEMO — Vertically &amp; Crosswise</span><span class="hand" style="font-size:17px" data-i18n="hero.hand">See, magic!</span></div>
+        <div id="heroBoard"></div>
+      </div>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><b>16</b><span data-i18n="stat.lessons">VISUAL LESSONS</span></div>
+      <div class="stat"><b>80</b><span data-i18n="stat.quiz">QUIZ CHECKPOINTS</span></div>
+      <div class="stat"><b>30</b><span data-i18n="stat.langs">LANGUAGES INCLUDED</span></div>
+      <div class="stat"><b>₹0</b><span data-i18n="stat.free">COST · FREE FOREVER</span></div>
+      <div class="stat"><b>0</b><span data-i18n="stat.offline">EXTERNAL REQUESTS · OFFLINE</span></div>
+    </div>
+
+    <div class="home-sec rv">
+      <h2 data-i18n="how.title">How it works</h2>
+      <p class="lead" data-i18n="how.lead"></p>
+      <div class="steps3">
+        <div class="step-card" style="--sc:var(--teal2)"><div class="ic">📖</div><h3 data-i18n="how.1t">1 · Learn</h3><p data-i18n="how.1p"></p></div>
+        <div class="step-card" style="--sc:var(--amber)"><div class="ic">✅</div><h3 data-i18n="how.2t">2 · Prove</h3><p data-i18n="how.2p"></p></div>
+        <div class="step-card" style="--sc:var(--pink)"><div class="ic">⏱️</div><h3 data-i18n="how.3t">3 · Speed up</h3><p data-i18n="how.3p"></p></div>
+      </div>
+    </div>
+    <div class="home-sec rv">
+      <h2 data-i18n="map.title">The curriculum map</h2>
+      <p class="lead" data-i18n="map.lead"></p>
+      <div id="currMap"></div>
+    </div>
+    <div class="home-sec rv">
+      <h2 data-i18n="why.title">Why eGanita works</h2>
+      <div class="steps3" style="margin-top:20px">
+        <div class="step-card" style="--sc:var(--mint)"><div class="ic">🎨</div><h3 data-i18n="why.1t">Visual-first</h3><p data-i18n="why.1p"></p></div>
+        <div class="step-card" style="--sc:var(--blue)"><div class="ic">🌏</div><h3 data-i18n="why.2t">Truly multilingual</h3><p data-i18n="why.2p"></p></div>
+        <div class="step-card" style="--sc:var(--orange)"><div class="ic">🪶</div><h3 data-i18n="why.3t">Free &amp; offline</h3><p data-i18n="why.3p"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-roadmap">
+  <div class="wrap">
+    <div class="home-sec" style="padding-bottom:8px"><h2>🗺️ <span data-i18n="nav.map">Roadmap</span></h2>
+      <p class="lead" data-i18n="rm.sub"></p></div>
+    <div class="paper rv">
+      <div class="band"><div><h2 data-i18n="rm.title">Contents &amp; Speed Roadmap</h2><p data-i18n="rm.sub"></p></div>
+        <div class="sticky">✏️ <span data-i18n="rm.sticky">Revise 2 lessons/day with a stopwatch!</span></div></div>
+      <div class="pbody" id="rmBody"></div>
+    </div>
+    <div style="height:50px"></div>
+  </div>
+</section>
+
+<section class="view" id="view-learn">
+  <div class="wrap">
+    <div id="learnGrid">
+      <aside id="learnSide">
+        <h3>📚 <span data-i18n="learn.title">Lessons</span></h3>
+        <input id="lessonSearch" type="search" data-i18n-ph="learn.search" aria-label="Search lessons">
+        <select id="levelFilter" aria-label="Filter by level"></select>
+        <div id="lessonList"></div>
+      </aside>
+      <div id="lessonBody"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-arena">
+  <div class="wrap"><div id="arenaWrap">
+    <div class="paper rv">
+      <div class="band"><div><h2>⚡ <span data-i18n="arena.title">Speed Sprint Arena</span></h2><p data-i18n="arena.lead"></p></div></div>
+      <div class="pbody">
+        <div id="arenaSetup">
+          <div class="sec-head" style="margin-top:0"><span>🎮</span> <span data-i18n="arena.choose">Choose your pressure</span></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="arenaDiff" class="field">
+              <option value="chill" data-i18n="arena.chill">🌱 Chill · 120s · gentle numbers</option>
+              <option value="exam" selected data-i18n="arena.exam">🎯 Exam · 90s · exam-grade</option>
+              <option value="elite" data-i18n="arena.elite">🔥 Elite · 60s · big &amp; nasty</option>
+            </select>
+            <button class="btn amber" id="arenaStart" data-i18n="arena.start">Start sprint ▶</button>
+            <span class="chip hot mono">🏆 <span data-i18n="arena.best">Best</span>: <b id="arenaBestVal">0</b></span>
+          </div>
+          <div class="grade-band">
+            <span class="chip ok">🏆 12/12</span><span class="chip hot">✅ 9+</span><span class="chip">🔁 ⏱</span>
+          </div>
+        </div>
+        <div id="arenaPlay" hidden>
+          <div class="arena-hud">
+            <span class="hud-box" id="arenaTimerBox">⏱ <b id="arenaTimer">90</b>s</span>
+            <span class="hud-box">⭐ <b id="arenaScore">0</b></span>
+            <span class="hud-box">🔥 <span data-i18n="arena.streak">streak</span> <b id="arenaStreak">0</b></span>
+            <div id="arenaDots"></div>
+          </div>
+          <div id="arenaQ">—</div>
+          <input id="arenaInput" type="text" inputmode="numeric" autocomplete="off" placeholder="⏎" aria-label="Your answer">
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" id="arenaSubmit" data-i18n="arena.submit">Submit ⏎</button>
+            <button class="btn paper" id="arenaSkip" data-i18n="arena.skip">Skip →</button>
+            <button class="btn danger sm" id="arenaQuit" data-i18n="arena.end">End</button>
+          </div>
+          <div id="arenaFb"></div>
+        </div>
+        <div id="arenaResult" hidden></div>
+        <div class="note-star"><span>★</span><span data-i18n="arena.tip"></span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="view-sutras">
+  <div class="wrap">
+    <div class="home-sec" style="padding-bottom:8px"><h2>📿 <span data-i18n="sutras.title">The Sutra Library</span></h2>
+      <p class="lead" data-i18n="sutras.lead"></p>
+      <input id="sutraSearch" type="search" data-i18n-ph="sutras.search" aria-label="Search sutras"></div>
+    <div id="sutraList"></div>
+  </div>
+</section>
+
+<section class="view" id="view-langs">
+  <div class="wrap">
+    <div class="home-sec" style="padding-bottom:8px"><h2>🌐 <span data-i18n="langs.title">30 languages, one classroom</span></h2>
+      <p class="lead" data-i18n="langs.lead"></p></div>
+    <div class="paper rv" style="margin-bottom:26px"><div class="pbody" id="langGrid"></div></div>
+    <div class="paper rv" style="margin-bottom:60px"><div class="pbody"><div class="sec-head" style="margin-top:0"><span>🛠️</span> <span data-i18n="langs.add"></span></div>
+      <p class="mono" style="font-size:12.5px;color:var(--tx-soft)">window.I18N = { …, "&lt;new-code&gt;": { … } }</p></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><b style="font-family:var(--disp);font-size:18px"><span class="e" style="color:var(--amber)">e</span>Ganita</b><div class="fine" data-i18n="foot.line"></div></div>
+      <div class="links">
+        <a href="#/learn/1" data-i18n="nav.learn">Learn</a><a href="#/arena" data-i18n="nav.arena">Arena</a><a href="#/sutras" data-i18n="nav.sutras">Sutras</a><a href="#/langs" data-i18n="nav.langs">Languages</a>
+      </div>
+    </div>
+    <div class="fine" data-i18n="foot.made"></div>
+  </div>
+</footer>
+
+<div id="toasts"></div>
